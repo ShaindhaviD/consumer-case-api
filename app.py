@@ -24,13 +24,23 @@ def predict():
 
     vector = vectorizer.transform([text])
 
-    prediction = model.predict(vector)
+    probs = model.predict_proba(vector)[0]
 
-    label = label_encoder.inverse_transform(prediction)
+    top3_idx = probs.argsort()[-3:][::-1]
+
+    results = []
+
+    for i in top3_idx:
+        label = label_encoder.inverse_transform([i])[0]
+        score = float(probs[i])
+
+        results.append({
+            "label": label,
+            "score": round(score,3)
+        })
 
     return jsonify({
-        "prediction": str(label[0])
+        "top3": results
     })
-
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=10000)
